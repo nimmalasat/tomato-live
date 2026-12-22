@@ -2,7 +2,7 @@
 
 Order dispatch and live tracking backend.
 
-**Status: Phase 2 (authentication and roles).**
+**Status: Phase 3 (orders and state machine).**
 
 ## Needs
 
@@ -84,3 +84,23 @@ and optionally `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 | `POST /api/eval/actors` | Public, exists only when `EVAL_ENDPOINTS_ENABLED=true` |
 
 Send tokens as `Authorization: Bearer <token>`. A restaurant registration needs `lat` and `lng`.
+
+## Orders
+
+`POST /api/orders` (CUSTOMER, header `Idempotency-Key`):
+
+```json
+{"restaurant_id":"<uuid>","items":[{"name":"Dosa","quantity":2,"price":125.00}],
+ "drop":{"lat":12.97,"lng":77.59}}
+```
+
+`POST /api/orders/:id/status` takes `{"status":"ACCEPTED"}`.
+
+| Change | Who |
+|---|---|
+| PLACED to ACCEPTED (paid only), ACCEPTED to READY | The order's restaurant |
+| READY to PICKED_UP to DELIVERED | The assigned rider |
+| Cancel | Customer while PLACED; restaurant or admin until READY |
+
+Known limits: there is no menu, so item prices come from the client. Payment arrives in
+Phase 4 and rider assignment and dispatch in Phase 6.

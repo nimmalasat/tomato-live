@@ -21,6 +21,17 @@ final class ApiClient {
                 .POST(HttpRequest.BodyPublishers.ofString(json)));
     }
 
+    HttpResponse<String> post(String path, String json, String token, String idempotencyKey) throws Exception {
+        var builder = HttpRequest.newBuilder(URI.create(base + path))
+                .header("Content-Type", "application/json")
+                .header("Authorization", "Bearer " + token)
+                .POST(HttpRequest.BodyPublishers.ofString(json));
+        if (idempotencyKey != null) {
+            builder.header("Idempotency-Key", idempotencyKey);
+        }
+        return send(builder);
+    }
+
     HttpResponse<String> get(String path, String token) throws Exception {
         var builder = HttpRequest.newBuilder(URI.create(base + path));
         if (token != null) {

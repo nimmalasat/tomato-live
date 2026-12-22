@@ -1,2 +1,2 @@
-/** The payment module. Implemented in a later phase. */
+/** The payment module. Signed payment webhook. */
 package com.tomato.live.payment;

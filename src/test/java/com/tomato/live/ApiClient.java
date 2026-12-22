@@ -32,6 +32,13 @@ final class ApiClient {
         return send(builder);
     }
 
+    HttpResponse<String> postSigned(String path, String json, String signature) throws Exception {
+        return send(HttpRequest.newBuilder(URI.create(base + path))
+                .header("Content-Type", "application/json")
+                .header("X-Signature", signature)
+                .POST(HttpRequest.BodyPublishers.ofString(json)));
+    }
+
     HttpResponse<String> get(String path, String token) throws Exception {
         var builder = HttpRequest.newBuilder(URI.create(base + path));
         if (token != null) {

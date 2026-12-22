@@ -37,6 +37,8 @@ management:
       show-details: never
 
 app:
+  payment:
+    webhook-secret: ${WEBHOOK_SECRET}
   jwt:
     secret: ${JWT_SECRET}
     ttl: ${JWT_TTL:PT24H}

@@ -7,6 +7,8 @@ spring:
       database: 1
 
 app:
+  payment:
+    webhook-secret: test-webhook-secret
   jwt:
     secret: test-only-signing-key-not-used-anywhere-else
   eval:

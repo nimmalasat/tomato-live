@@ -2,7 +2,7 @@
 
 Order dispatch and live tracking backend.
 
-**Status: Phase 3 (orders and state machine).**
+**Status: Phase 4 (payments).**
 
 ## Needs
 
@@ -104,3 +104,17 @@ Send tokens as `Authorization: Bearer <token>`. A restaurant registration needs 
 
 Known limits: there is no menu, so item prices come from the client. Payment arrives in
 Phase 4 and rider assignment and dispatch in Phase 6.
+
+## Payments
+
+Set `WEBHOOK_SECRET` (required). `POST /api/payments/webhook`:
+
+| Case | Response |
+|---|---|
+| Accepted | 200 `{"status":"PAID"}` (or `ALREADY_PAID`, `REFUND_NEEDED`, `IGNORED`) |
+| Missing, forged, or older than 5 minutes | 401 |
+| Event ID already processed | 409, no change |
+| Amount differs from total | 422 |
+| Unknown order | 404 |
+
+`REFUND_NEEDED` is recorded in `payment_events`; no refund is issued automatically.

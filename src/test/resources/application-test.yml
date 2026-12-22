@@ -7,6 +7,9 @@ spring:
       database: 1
 
 app:
+  # Tests drive the worker by hand, so results do not depend on timing.
+  dispatch:
+    worker-enabled: false
   payment:
     webhook-secret: test-webhook-secret
   jwt:

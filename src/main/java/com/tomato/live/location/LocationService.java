@@ -63,13 +63,21 @@ public class LocationService {
         if (results == null) {
             return nearby;
         }
-        long cutoff = cutoff();
+        List<String> ids = new ArrayList<>();
+        List<Double> distances = new ArrayList<>();
         for (var result : results) {
-            String id = result.getContent().getName();
-            Double seen = redis.opsForZSet().score(SEEN_KEY, id);
-            // The sweeper runs every few seconds; this check closes the gap between runs.
-            if (seen != null && seen > cutoff) {
-                nearby.add(new Nearby(UUID.fromString(id), result.getDistance().getValue()));
+            ids.add(result.getContent().getName());
+            distances.add(result.getDistance().getValue());
+        }
+        if (ids.isEmpty()) {
+            return nearby;
+        }
+        // One round trip for all last-seen times. Closes the gap between sweeper runs.
+        List<Double> seen = redis.opsForZSet().score(SEEN_KEY, ids.toArray());
+        long cutoff = cutoff();
+        for (int i = 0; i < ids.size(); i++) {
+            if (seen.get(i) != null && seen.get(i) > cutoff) {
+                nearby.add(new Nearby(UUID.fromString(ids.get(i)), distances.get(i)));
             }
         }
         return nearby;

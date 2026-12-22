@@ -53,7 +53,7 @@ class SecurityConfig {
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CUSTOMER")
-                        .requestMatchers(HttpMethod.POST, "/api/riders/*/location").hasRole("RIDER")
+                        .requestMatchers("/api/riders/**").hasRole("RIDER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(converter))

@@ -2,7 +2,7 @@
 
 Order dispatch and live tracking backend.
 
-**Status: Phase 5 (rider locations).**
+**Status: Phase 6 (dispatch).**
 
 ## Needs
 
@@ -124,3 +124,18 @@ Set `WEBHOOK_SECRET` (required). `POST /api/payments/webhook`:
 `POST /api/riders/:id/location` with `{"lat":12.97,"lng":77.59}`, by that rider only, every
 5 seconds. Positions are kept in Redis GEO. A rider silent for 60 seconds is offline:
 searches ignore them at once and a sweeper removes them within about 5 seconds.
+
+## Dispatch
+
+Marking an order `READY` saves a job in PostgreSQL in the same transaction. A worker offers it
+to the nearest online rider with a free slot, within 10 km. The offer lasts 30 seconds.
+
+| Endpoint | Result |
+|---|---|
+| `GET /api/riders/:id/offers` | `{"offers":[{"offer_id","order_id"}]}` |
+| `POST /api/riders/:id/offers/:offerId/accept` | 200, or 409 if expired or withdrawn |
+| `POST /api/riders/:id/offers/:offerId/reject` | 200; the next rider is asked |
+
+Double assignment is prevented by an order row lock, conditional updates and unique indexes.
+A pending offer holds one capacity slot. Known limit: a rider who goes offline after
+accepting is not reassigned automatically.

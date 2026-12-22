@@ -1,6 +1,10 @@
 spring:
   application:
     name: tomato-live
+  task:
+    scheduling:
+      pool:
+        size: 2
   config:
     import: "optional:file:.env[.properties]"
   datasource:
@@ -37,6 +41,10 @@ management:
       show-details: never
 
 app:
+  dispatch:
+    offer-seconds: 30
+    radius-km: ${DISPATCH_RADIUS_KM:10}
+    worker-enabled: ${DISPATCH_WORKER_ENABLED:true}
   payment:
     webhook-secret: ${WEBHOOK_SECRET}
   jwt:

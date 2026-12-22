@@ -1,6 +1,7 @@
 package com.tomato.live.order;
 
 import com.tomato.live.common.error.ApiException;
+import com.tomato.live.dispatch.DispatchQueue;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -19,8 +20,11 @@ class OrderService {
 
     private final JdbcClient jdbc;
 
-    OrderService(JdbcClient jdbc) {
+    private final DispatchQueue dispatchQueue;
+
+    OrderService(JdbcClient jdbc, DispatchQueue dispatchQueue) {
         this.jdbc = jdbc;
+        this.dispatchQueue = dispatchQueue;
     }
 
     @Transactional
@@ -105,6 +109,13 @@ class OrderService {
                 VALUES (?, ?, ?, ?)""")
                 .param(orderId).param(order.status().name()).param(next.name()).param(userId)
                 .update();
+
+        // Queued in this transaction, so READY and its job are saved together or not at all.
+        if (next == OrderStatus.READY) {
+            dispatchQueue.enqueue(orderId);
+        } else if (next == OrderStatus.CANCELLED) {
+            dispatchQueue.cancel(orderId);
+        }
 
         // Free the rider's slot in the same transaction. Both states are final, so this runs once.
         if (order.riderId() != null && (next == OrderStatus.DELIVERED || next == OrderStatus.CANCELLED)) {

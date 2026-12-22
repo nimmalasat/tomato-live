@@ -1,0 +1,1 @@
+ALTER TABLE orders ADD COLUMN assigned_at TIMESTAMPTZ;

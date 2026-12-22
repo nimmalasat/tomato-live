@@ -2,7 +2,7 @@
 
 Order dispatch and live tracking backend.
 
-**Status: Phase 7 (live tracking).**
+**Status: Phase 8 (AI support).**
 
 ## Needs
 
@@ -158,3 +158,14 @@ curl.exe -N -H "Authorization: Bearer $token" http://localhost:8080/api/orders/$
 
 Updates are checked every second. ETA uses straight-line distance x 1.3 at 20 km/h, without
 traffic. A browser `EventSource` cannot set the header; use a fetch-based SSE client.
+
+## AI support
+
+`POST /api/support/ask` (customer) with `{"order_id":"<uuid>","question":"Where is my order?"}`.
+`order_id` is optional. Set `GEMINI_API_KEY` in `.env`; `GEMINI_MODEL` defaults to
+`gemini-3.5-flash-lite`. The model reads data only through `getOrderDetails`,
+`getRiderLocation`, `getDeliveryETA` and `getOrderStatusHistory`, bound to an order the caller
+owns. The response also carries status, ETA and delay reasons read directly from the database.
+Without a key, or if the call fails, a template answer is returned (`"source":"template"`).
+
+Admins can read delay counts at `GET /api/admin/delays`. On a free AI tier use test data only.

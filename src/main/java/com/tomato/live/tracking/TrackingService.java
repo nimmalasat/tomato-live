@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,6 +54,17 @@ public class TrackingService {
     TrackingService(OrderReader orders, LocationService locations) {
         this.orders = orders;
         this.locations = locations;
+    }
+
+    public record Live(Double lat, Double lng, Long etaSeconds) {
+    }
+
+    /** Current position and ETA for other modules, which must check access themselves. */
+    public Optional<Live> live(UUID orderId) {
+        return orders.find(orderId).map(this::stateOf).map(s -> new Live(
+                s.rider() == null ? null : s.rider().lat(),
+                s.rider() == null ? null : s.rider().lng(),
+                s.etaSeconds()));
     }
 
     SseEmitter subscribe(UUID orderId, UUID userId, String role) {

@@ -7,6 +7,9 @@ spring:
       database: 1
 
 app:
+  # Tests never call the real service, even if a key is in .env.
+  ai:
+    api-key: ""
   # Tests drive the worker by hand, so results do not depend on timing.
   dispatch:
     worker-enabled: false

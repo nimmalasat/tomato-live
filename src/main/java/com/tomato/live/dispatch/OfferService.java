@@ -47,7 +47,7 @@ class OfferService {
                 WHERE id = ? AND status = 'PENDING' AND expires_at > clock_timestamp()""")
                 .param(offerId).update());
         require(jdbc.sql("""
-                UPDATE orders SET rider_id = ?, updated_at = now()
+                UPDATE orders SET rider_id = ?, assigned_at = now(), updated_at = now()
                 WHERE id = ? AND rider_id IS NULL AND status = 'READY'""")
                 .param(riderId).param(orderId).update());
         require(jdbc.sql("""

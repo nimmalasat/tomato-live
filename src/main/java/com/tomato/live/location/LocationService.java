@@ -3,6 +3,7 @@ package com.tomato.live.location;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.geo.Distance;
 import org.springframework.data.redis.connection.RedisGeoCommands;
@@ -81,6 +82,22 @@ public class LocationService {
             }
         }
         return nearby;
+    }
+
+    public record Coordinates(double lat, double lng) {
+    }
+
+    /** Last reported position, empty once the rider is offline. */
+    public Optional<Coordinates> position(UUID riderId) {
+        Double seen = redis.opsForZSet().score(SEEN_KEY, riderId.toString());
+        if (seen == null || seen <= cutoff()) {
+            return Optional.empty();
+        }
+        var points = redis.opsForGeo().position(GEO_KEY, riderId.toString());
+        if (points == null || points.isEmpty() || points.getFirst() == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new Coordinates(points.getFirst().getY(), points.getFirst().getX()));
     }
 
     @Scheduled(fixedDelay = 5000)

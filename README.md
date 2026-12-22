@@ -2,7 +2,7 @@
 
 Order dispatch and live tracking backend.
 
-**Status: Phase 6 (dispatch).**
+**Status: Phase 7 (live tracking).**
 
 ## Needs
 
@@ -139,3 +139,22 @@ to the nearest online rider with a free slot, within 10 km. The offer lasts 30 s
 Double assignment is prevented by an order row lock, conditional updates and unique indexes.
 A pending offer holds one capacity slot. Known limit: a rider who goes offline after
 accepting is not reassigned automatically.
+
+## Live tracking
+
+`GET /api/orders/:id/track` with the Bearer token returns Server-Sent Events:
+
+| Event | Data |
+|---|---|
+| `snapshot` | `order_id, status, rider_id, lat, lng, eta_seconds` (first event) |
+| `rider_assigned` | `order_id, rider_id` |
+| `location` | `order_id, lat, lng` |
+| `eta` | `order_id, eta_seconds` |
+| `status` | `order_id, status` (the stream closes on DELIVERED or CANCELLED) |
+
+```powershell
+curl.exe -N -H "Authorization: Bearer $token" http://localhost:8080/api/orders/$id/track
+```
+
+Updates are checked every second. ETA uses straight-line distance x 1.3 at 20 km/h, without
+traffic. A browser `EventSource` cannot set the header; use a fetch-based SSE client.

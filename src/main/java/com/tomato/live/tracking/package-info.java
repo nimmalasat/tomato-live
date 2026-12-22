@@ -1,2 +1,2 @@
-/** The tracking module. Implemented in a later phase. */
+/** The tracking module. Live order tracking over SSE and ETA. */
 package com.tomato.live.tracking;

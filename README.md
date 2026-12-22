@@ -2,7 +2,7 @@
 
 Order dispatch and live tracking backend.
 
-**Status: Phase 4 (payments).**
+**Status: Phase 5 (rider locations).**
 
 ## Needs
 
@@ -118,3 +118,9 @@ Set `WEBHOOK_SECRET` (required). `POST /api/payments/webhook`:
 | Unknown order | 404 |
 
 `REFUND_NEEDED` is recorded in `payment_events`; no refund is issued automatically.
+
+## Rider locations
+
+`POST /api/riders/:id/location` with `{"lat":12.97,"lng":77.59}`, by that rider only, every
+5 seconds. Positions are kept in Redis GEO. A rider silent for 60 seconds is offline:
+searches ignore them at once and a sweeper removes them within about 5 seconds.

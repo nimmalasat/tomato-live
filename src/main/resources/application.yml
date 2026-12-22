@@ -35,3 +35,13 @@ management:
     health:
       show-components: always
       show-details: never
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: ${JWT_TTL:PT24H}
+  eval:
+    enabled: ${EVAL_ENDPOINTS_ENABLED:false}
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}

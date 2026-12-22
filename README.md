@@ -2,7 +2,7 @@
 
 Order dispatch and live tracking backend.
 
-**Status: Phase 1 (foundation).** No business endpoints yet.
+**Status: Phase 2 (authentication and roles).**
 
 ## Needs
 
@@ -69,3 +69,18 @@ Set in `.env` or as environment variables; see `.env.example`.
   `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`.
 - Order JSON includes `id`, `status`, `total`.
 - `POST /api/support/ask` for AI support.
+
+## Authentication
+
+Add to `.env`: `JWT_SECRET` (32+ random characters, required), `EVAL_ENDPOINTS_ENABLED`,
+and optionally `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+
+| Endpoint | Access |
+|---|---|
+| `POST /api/auth/register` | Public. Roles CUSTOMER, RESTAURANT, RIDER |
+| `POST /api/auth/login` | Public |
+| `GET /api/auth/me` | Any valid token |
+| `GET /api/admin/ping` | ADMIN |
+| `POST /api/eval/actors` | Public, exists only when `EVAL_ENDPOINTS_ENABLED=true` |
+
+Send tokens as `Authorization: Bearer <token>`. A restaurant registration needs `lat` and `lng`.

@@ -5,3 +5,12 @@ spring:
   data:
     redis:
       database: 1
+
+app:
+  jwt:
+    secret: test-only-signing-key-not-used-anywhere-else
+  eval:
+    enabled: true
+  admin:
+    email: ""
+    password: ""

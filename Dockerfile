@@ -1,0 +1,15 @@
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+# Tests need PostgreSQL and Redis, so they run outside the image build.
+RUN mvn -B -q package -DskipTests
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN useradd --system tomato
+COPY --from=build /src/target/tomato-live.jar app.jar
+USER tomato
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

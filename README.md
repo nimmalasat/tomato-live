@@ -1,0 +1,71 @@
+# Tomato Live
+
+Order dispatch and live tracking backend.
+
+**Status: Phase 1 (foundation).** No business endpoints yet.
+
+## Needs
+
+JDK 21, Maven 3.9, PostgreSQL 16, Docker with Compose.
+
+## Setup (Windows PowerShell, from the project folder)
+
+```powershell
+# 1. Use JDK 21 in this window
+$env:JAVA_HOME = (Get-ChildItem "C:\Program Files\Eclipse Adoptium\jdk-21*" | Select-Object -First 1).FullName
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+# 2. Create the database user and databases (asks for the postgres password).
+#    Choose a password made of letters and digits.
+$pw = Read-Host "New password for tomato_app"
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -h localhost -v "app_password=$pw" -f scripts\setup-db.sql
+
+# 3. Create .env with the same password
+(Get-Content .env.example) -replace '^DB_PASSWORD=.*', "DB_PASSWORD=$pw" | Set-Content -Encoding ascii .env
+
+# 4. Start Redis
+docker compose up -d --wait redis
+
+# 5. Test, then run
+mvn -B verify
+mvn spring-boot:run
+```
+
+In a second window:
+
+```powershell
+curl.exe -i http://localhost:8080/actuator/health
+```
+
+Expect status 200, with `db` and `redis` both `UP`.
+
+## Run the app in Docker (optional)
+
+```powershell
+docker compose --profile app up -d --build
+```
+
+The container reaches PostgreSQL on Windows through `host.docker.internal`.
+If it cannot connect, check `docker compose logs app` and PostgreSQL's
+`listen_addresses` and `pg_hba.conf`.
+
+## Configuration
+
+Set in `.env` or as environment variables; see `.env.example`.
+`DB_PASSWORD` is required. Never commit `.env`.
+
+## Tests
+
+`mvn verify` uses the `tomato_test` database and Redis database 1.
+
+## Contract fixed by the problem statement
+
+- Endpoints: `POST /api/orders` (`Idempotency-Key`), `POST /api/orders/:id/status`,
+  `POST /api/riders/:id/location`, `POST /api/riders/:id/offers/:offerId/accept`,
+  `GET /api/orders/:id`, `GET /api/orders/:id/track`, OpenAPI at `/docs`.
+- Test hooks: `POST /api/eval/actors` (env flag), `GET /api/riders/:id/offers`.
+- Webhook: `POST /api/payments/webhook`, body
+  `{"id","type":"payment.succeeded","data":{"order_id","amount"}}`, header
+  `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`.
+- Order JSON includes `id`, `status`, `total`.
+- `POST /api/support/ask` for AI support.

@@ -1,0 +1,7 @@
+# Tests always use the tomato_test database and Redis database 1.
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/tomato_test
+  data:
+    redis:
+      database: 1

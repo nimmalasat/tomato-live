@@ -2,7 +2,41 @@
 
 Order dispatch and live tracking backend.
 
-**Status: Phase 9 (simulator).**
+When food is ready, the nearest free rider is offered the order, and the customer follows the
+rider live with an ETA.
+
+**Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, Redis 7, Flyway, SSE, Gemini.
+API docs: `/docs` (Swagger UI), spec at `/v3/api-docs`.
+
+## Architecture
+
+A modular monolith. Dispatch never runs inside the HTTP request.
+
+```mermaid
+flowchart LR
+    C[Customer] & R[Restaurant] & D[Rider] --> API[REST API]
+    P[Payment provider] -->|signed webhook| API
+    API --> PG[(PostgreSQL)]
+    API -->|pings| RD[(Redis GEO)]
+    PG -->|job table, SKIP LOCKED| W[Dispatch worker]
+    W -->|nearest riders| RD
+    W -->|offer| PG
+    API -->|SSE| C
+    API -->|function calling| AI[Gemini]
+```
+
+## Measured results
+
+Run on one Windows laptop with the bundled simulator (100 riders, orders spread over 120 s).
+Times are from READY to assigned.
+
+| Orders | p50 | p95 | max | Errors | Double assignments | Capacity violations |
+|---|---|---|---|---|---|---|
+| 200 | 720 ms | 1359 ms | 1539 ms | 0 | 0 | 0 |
+| 300 | 826 ms | 1301 ms | 1452 ms | 0 | 0 | 0 |
+
+Wait 70 seconds between runs. Riders from the previous run stay online for up to 60 seconds,
+and offers sent to them expire after 30 seconds.
 
 ## Needs
 
@@ -102,9 +136,6 @@ Send tokens as `Authorization: Bearer <token>`. A restaurant registration needs 
 | READY to PICKED_UP to DELIVERED | The assigned rider |
 | Cancel | Customer while PLACED; restaurant or admin until READY |
 
-Known limits: there is no menu, so item prices come from the client. Payment arrives in
-Phase 4 and rider assignment and dispatch in Phase 6.
-
 ## Payments
 
 Set `WEBHOOK_SECRET` (required). `POST /api/payments/webhook`:
@@ -182,3 +213,13 @@ java simulator\Simulator.java 300 100 120     # load test
 It pays and prepares each order, moves riders, accepts every offer twice at once and reports
 double assignments, capacity violations and time from READY to assignment. Trips are
 compressed to about 10 seconds. Set `BASE_URL` or `WEBHOOK_SECRET` if they differ.
+
+## Known limits
+
+- A rider who goes offline after accepting is not reassigned automatically.
+- There is no menu, so item prices come from the client.
+- ETA uses straight-line distance and fixed speeds, without traffic data.
+- SSE checks each subscriber every second; many more viewers would need a publish/subscribe relay.
+- `POST /api/riders/:id/location` returned occasional 500s in early load runs. The cause was not
+  found, and it did not recur in the runs above.
+- A repeated payment event is not processed again and returns 409.

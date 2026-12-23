@@ -18,7 +18,7 @@ flowchart LR
     P[Payment provider] -->|signed webhook| API
     API --> PG[(PostgreSQL)]
     API -->|pings| RD[(Redis GEO)]
-    PG -->|job table, SKIP LOCKED| W[Dispatch worker]
+    PG -->|jobs| W[Dispatch worker]
     W -->|nearest riders| RD
     W -->|offer| PG
     API -->|SSE| C

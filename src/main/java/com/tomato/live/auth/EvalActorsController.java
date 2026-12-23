@@ -7,6 +7,7 @@ import com.tomato.live.restaurant.Restaurant;
 import com.tomato.live.restaurant.RestaurantRepository;
 import com.tomato.live.rider.Rider;
 import com.tomato.live.rider.RiderRepository;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -66,6 +67,7 @@ public class EvalActorsController {
         this.tokens = tokens;
     }
 
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/api/eval/actors")
     @Transactional
     public Response create(@Valid @RequestBody Request request) {

@@ -1,5 +1,6 @@
 package com.tomato.live.auth;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -20,12 +21,14 @@ class AuthController {
         this.auth = auth;
     }
 
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/api/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
     AuthDtos.AuthResponse register(@Valid @RequestBody AuthDtos.RegisterRequest request) {
         return auth.register(request);
     }
 
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/api/auth/login")
     AuthDtos.AuthResponse login(@Valid @RequestBody AuthDtos.LoginRequest request) {
         return auth.login(request);

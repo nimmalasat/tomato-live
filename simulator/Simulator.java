@@ -24,7 +24,7 @@ import javax.crypto.spec.SecretKeySpec;
 public class Simulator {
 
     static final String BASE = env("BASE_URL", "http://localhost:8080");
-    static final String SECRET = env("WEBHOOK_SECRET", "whsec_aiopen_r2_test");
+    static final String SECRET = envRequired("WEBHOOK_SECRET");
     static final int CAPACITY = 2;
     static final HttpClient HTTP = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofSeconds(5)).build();
@@ -290,5 +290,13 @@ public class Simulator {
     static String env(String name, String fallback) {
         String value = System.getenv(name);
         return value == null || value.isBlank() ? fallback : value;
+    }
+
+    static String envRequired(String name) {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException(name + " is required");
+        }
+        return value;
     }
 }

@@ -2,6 +2,7 @@ package com.tomato.live.payment;
 
 import com.tomato.live.common.error.ApiException;
 import java.util.Map;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,6 +25,7 @@ class PaymentController {
     }
 
     /** The body arrives as bytes: the signature covers exactly what was sent. */
+    @SecurityRequirements // public: no bearer token
     @PostMapping("/api/payments/webhook")
     Map<String, String> webhook(@RequestHeader(name = "X-Signature", required = false) String signature,
             @RequestBody byte[] body) {

@@ -49,6 +49,7 @@ class GeminiClient {
     /** Empty when there is no key, the call fails, or the model answered without reading data. */
     Optional<Reply> ask(String question, UUID orderId) {
         if (apiKey.isBlank()) {
+            log.info("AI skipped: no API key loaded");
             return Optional.empty();
         }
         try {
@@ -106,6 +107,10 @@ class GeminiClient {
                 }
             }
             if (results.isEmpty()) {
+                if (used.isEmpty() || text.isEmpty()) {
+                    log.warn("AI reply unusable: finishReason={}, toolsUsed={}, hasText={}",
+                            candidates.getFirst().get("finishReason"), used, !text.isEmpty());
+                }
                 return used.isEmpty() || text.isEmpty() ? Optional.empty()
                         : Optional.of(new Reply(text.toString().trim(), used));
             }
@@ -113,6 +118,7 @@ class GeminiClient {
             contents.add(content);
             contents.add(Map.of("role", "user", "parts", results));
         }
+        log.warn("AI gave no answer within the tool round limit, toolsUsed={}", used);
         return Optional.empty();
     }
 }

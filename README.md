@@ -2,7 +2,7 @@
 
 Order dispatch and live tracking backend.
 
-**Status: Phase 8 (AI support).**
+**Status: Phase 9 (simulator).**
 
 ## Needs
 
@@ -169,3 +169,16 @@ owns. The response also carries status, ETA and delay reasons read directly from
 Without a key, or if the call fails, a template answer is returned (`"source":"template"`).
 
 Admins can read delay counts at `GET /api/admin/delays`. On a free AI tier use test data only.
+
+## Simulator and load test
+
+Start the app with `EVAL_ENDPOINTS_ENABLED=true`, then in a second window:
+
+```powershell
+java simulator\Simulator.java                 # 200 orders, 100 riders, over 2 minutes
+java simulator\Simulator.java 300 100 120     # load test
+```
+
+It pays and prepares each order, moves riders, accepts every offer twice at once and reports
+double assignments, capacity violations and time from READY to assignment. Trips are
+compressed to about 10 seconds. Set `BASE_URL` or `WEBHOOK_SECRET` if they differ.

@@ -26,7 +26,7 @@ spring:
       password: ${REDIS_PASSWORD:}
       ssl:
         enabled: ${REDIS_SSL_ENABLED:false}
-      timeout: 2s
+      timeout: 10s
   mvc:
     problemdetails:
       enabled: true

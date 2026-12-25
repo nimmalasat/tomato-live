@@ -8,6 +8,28 @@ rider live with an ETA.
 **Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, Redis 7, Flyway, SSE, Gemini.
 API docs: `/docs` (Swagger UI), spec at `/v3/api-docs`.
 
+## Deployment and verification
+
+- App: https://tomato-live-1-pk1q.onrender.com
+- Swagger: https://tomato-live-1-pk1q.onrender.com/docs
+- E2E on an isolated staging environment (25 Dec 2026): 35 PASS, 0 FAIL, 0 BLOCKED.
+- Dispatch was not tested on production.
+- The duplicate check repeats an accept by one rider; the capacity check is sequential, not concurrent.
+
+Always pass `-BaseUrl` when running the E2E script:
+
+```powershell
+.\scripts\tomato-live-e2e-test.ps1 -BaseUrl "https://<staging-host>"
+```
+
+Dispatch testing also requires both opt-in switches and a separately isolated staging
+database and Redis:
+
+```powershell
+.\scripts\tomato-live-e2e-test.ps1 -BaseUrl "https://<isolated-staging-host>" `
+    -AllowDispatch -ConfirmIsolatedDispatchEnvironment
+```
+
 ## Architecture
 
 A modular monolith. Dispatch never runs inside the HTTP request.

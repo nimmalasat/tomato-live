@@ -1,0 +1,45 @@
+WARNING: dispatch enabled; READY may create an offer for any online eligible rider.
+
+
+Test                                   Endpoint                                      Expected                                                              Actual                                                     HTTP Result
+----                                   --------                                      --------                                                              ------                                                     ---- ------
+Local webhook secret available         .env: WEBHOOK_SECRET                          Non-empty; value remains private                                      Available; value not displayed                             -    PASS  
+Application health                     GET /actuator/health                          HTTP 200 and status UP                                                UP                                                         200  PASS  
+db health                              GET /actuator/health                          component db is UP                                                    UP                                                         200  PASS  
+redis health                           GET /actuator/health                          component redis is UP                                                 UP                                                         200  PASS  
+Swagger documentation                  GET /docs                                     HTTP 200 with Swagger UI                                              Swagger UI document received                               200  PASS  
+Register RESTAURANT test actor         POST /api/auth/register                       201 and role RESTAURANT                                               registration response received                             201  PASS  
+Authenticate RESTAURANT test actor     POST /api/auth/login                          200 with matching actor and role                                      login response received                                    200  PASS  
+Register CUSTOMER test actor           POST /api/auth/register                       201 and role CUSTOMER                                                 registration response received                             201  PASS  
+Authenticate CUSTOMER test actor       POST /api/auth/login                          200 with matching actor and role                                      login response received                                    200  PASS  
+Register RIDER test actor              POST /api/auth/register                       201 and role RIDER                                                    registration response received                             201  PASS  
+Authenticate RIDER test actor          POST /api/auth/login                          200 with matching actor and role                                      login response received                                    200  PASS  
+Create order and calculate total       POST /api/orders                              201; total 320.00; status PLACED                                      total 320.00; status PLACED                                201  PASS  
+Repeat idempotency key                 POST /api/orders                              201 with same order id; no duplicate                                  same order returned                                        201  PASS  
+Read new order before payment          GET /api/orders/{id}                          200; PLACED and unpaid                                                order state checked                                        200  PASS  
+Process signed payment webhook         POST /api/payments/webhook                    200 with PAID                                                         PAID                                                       200  PASS  
+Payment event replay protection        POST /api/payments/webhook                    409 duplicate event                                                   duplicate rejected                                         409  PASS  
+Verify payment persisted               GET /api/orders/{id}                          200 with payment_status PAID                                          payment state checked                                      200  PASS  
+Reject customer state transition       POST /api/orders/{id}/status                  403; restaurant role required                                         customer forbidden                                         403  PASS  
+Restaurant accepts paid order          POST /api/orders/{id}/status                  200; status ACCEPTED and paid                                         restaurant transition checked                              200  PASS  
+Update test rider location             POST /api/riders/{id}/location                200 and online=true                                                   test rider online                                          200  PASS  
+Restaurant marks order READY           POST /api/orders/{id}/status                  200; status READY                                                     restaurant transition checked                              200  PASS  
+Validate dispatch offer-list response  GET /api/riders/{id}/offers                   200 with offers array and valid UUID identifiers                      One matching offer with valid UUIDs                        200  PASS  
+Dispatch offers order to test rider    GET /api/riders/{id}/offers                   Test rider receives this READY order                                  matching offer received                                    200  PASS  
+Accept dispatch offer                  POST /api/riders/{id}/offers/{offerId}/accept 200                                                                   matching offer/order IDs returned                          200  PASS  
+Replay offer acceptance                POST /api/riders/{id}/offers/{offerId}/accept 200; no second assignment                                             same offer/order IDs returned                              200  PASS  
+Verify single rider assignment         GET /api/orders/{id}                          200; READY and assigned to test rider only                            test rider remains the sole assigned rider                 200  PASS  
+Register RIDER test actor              POST /api/auth/register                       201 and role RIDER                                                    registration response received                             201  PASS  
+Authenticate RIDER test actor          POST /api/auth/login                          200 with matching actor and role                                      login response received                                    200  PASS  
+Update second test rider location      POST /api/riders/{id}/location                200 and online=true                                                   second test rider online                                   200  PASS  
+Create capacity-test order             POST /api/orders                              201; total 320.00; status PLACED                                      total 320.00; status PLACED                                201  PASS  
+Pay capacity-test order                POST /api/payments/webhook                    200 with PAID                                                         PAID                                                       200  PASS  
+Restaurant accepts capacity-test order POST /api/orders/{id}/status                  200; status ACCEPTED and paid                                         restaurant transition checked                              200  PASS  
+Mark capacity-test order READY         POST /api/orders/{id}/status                  200; status READY                                                     restaurant transition checked                              200  PASS  
+Capacity limit                         GET /api/riders/{id}/offers                   Second rider receives the order offer; full first rider receives none Second rider received the offer; first rider received none 200  PASS  
+SSE tracking snapshot                  GET /api/orders/{id}/track                    200 text/event-stream snapshot for READY                              snapshot received with expected order/status               200  PASS  
+
+
+
+Summary: 35 PASS, 0 FAIL, 0 BLOCKED
+

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <link rel="icon" href="/demo-assets/favicon.svg" type="image/svg+xml">
+  <title>Tomato Live - Dispatch demo</title>
+  <link rel="stylesheet" href="/demo-assets/demo.css">
+  <script src="/demo-assets/demo.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Tomato Live home">
+      <span class="brand-mark">T</span>
+      <span>tomato<span class="brand-light">live</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="api-origin" id="api-origin"></span>
+      <a class="docs-link" href="/docs" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> ORDER DISPATCH, IN MOTION</p>
+        <h1>From kitchen<br>to <span>doorstep.</span></h1>
+        <p class="hero-text">A working tour of Tomato Live: secure roles, paid orders, nearby riders and live delivery updates. Every action below calls this app's API.</p>
+      </div>
+      <aside class="hero-note">
+        <div class="note-icon" aria-hidden="true">i</div>
+        <div>
+          <strong>Use a demo or staging environment</strong>
+          <p>Creating an order writes to this app's database. Marking it READY queues real dispatch and may offer it to any eligible online rider.</p>
+        </div>
+      </aside>
+    </section>
+
+    <nav class="tabs" aria-label="Demo steps" role="tablist">
+      <button class="tab active" id="tab-button-login" role="tab" aria-selected="true" aria-controls="tab-login" data-tab="login"><span>01</span> Login &amp; roles</button>
+      <button class="tab" id="tab-button-order" role="tab" aria-selected="false" aria-controls="tab-order" data-tab="order"><span>02</span> Place order</button>
+      <button class="tab" id="tab-button-payment" role="tab" aria-selected="false" aria-controls="tab-payment" data-tab="payment"><span>03</span> Payment</button>
+      <button class="tab" id="tab-button-restaurant" role="tab" aria-selected="false" aria-controls="tab-restaurant" data-tab="restaurant"><span>04</span> Restaurant</button>
+      <button class="tab" id="tab-button-location" role="tab" aria-selected="false" aria-controls="tab-location" data-tab="location"><span>05</span> Rider location</button>
+      <button class="tab" id="tab-button-dispatch" role="tab" aria-selected="false" aria-controls="tab-dispatch" data-tab="dispatch"><span>06</span> Dispatch</button>
+      <button class="tab" id="tab-button-tracking" role="tab" aria-selected="false" aria-controls="tab-tracking" data-tab="tracking"><span>07</span> Live tracking</button>
+      <button class="tab" id="tab-button-support" role="tab" aria-selected="false" aria-controls="tab-support" data-tab="support"><span>08</span> AI support</button>
+    </nav>
+
+    <section class="panel active" id="tab-login" role="tabpanel" aria-labelledby="tab-button-login" data-panel="login">
+      <div class="panel-heading">
+        <div><p class="eyebrow">IDENTITY &amp; ACCESS</p><h2>Login &amp; roles</h2></div>
+        <span class="step-tag">01 / 08</span>
+      </div>
+      <p class="problem">A delivery system has different people with different permissions. Tokens prove who is calling; the server checks the role before allowing protected actions.</p>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="card-title"><span class="icon-bubble">01</span><div><h3>Start with safe demo actors</h3><p>Actors get temporary API tokens; no passwords are created for them.</p></div></div>
+          <div class="location-note"><span class="pin">+</span><span>Isolated demo area: Reykjavik, Iceland <code>64.1466, -21.9426</code></span></div>
+          <button class="button button-primary" id="create-demo-actors" type="button">Create demo actors <span aria-hidden="true">→</span></button>
+          <p class="fine-print">This calls the public eval hook. It must be enabled on the server. Each click creates new test actors; there is no cleanup endpoint.</p>
+          <div class="exchange">
+            <div class="exchange-heading"><span>REQUEST</span><span class="method">POST</span></div>
+            <pre id="login-demo-request">Waiting for an action.</pre>
+            <div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="login-demo-code">—</span></div>
+            <pre id="login-demo-response">No response yet.</pre>
+          </div>
+          <hr>
+          <h3 class="subhead">Create a throwaway account</h3>
+          <p class="fine-print">Registration creates a persistent account on this app. Use an email and password made only for this demo. Admin cannot be self-registered.</p>
+          <form id="register-form" class="form-stack">
+            <label>Name<input id="register-name" required maxlength="100" value="Demo customer"></label>
+            <label>Email<input id="register-email" type="email" autocomplete="email" required maxlength="254"></label>
+            <label>Password<input id="register-password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+            <label>Role<select id="register-role"><option value="CUSTOMER">Customer</option><option value="RESTAURANT">Restaurant</option><option value="RIDER">Rider</option></select></label>
+            <div class="field-row"><label>Profile latitude<input id="register-lat" type="number" step="any" value="64.1466"></label><label>Profile longitude<input id="register-lng" type="number" step="any" value="-21.9426"></label></div>
+            <button class="button button-secondary" type="submit">Register account</button>
+          </form>
+          <div class="exchange"><div class="exchange-heading"><span>REQUEST</span><span class="method">POST</span></div><pre id="register-request">Waiting for an action.</pre><div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="register-code">—</span></div><pre id="register-response">No response yet.</pre></div>
+          <hr>
+          <h3 class="subhead">Use an existing account</h3>
+          <form id="login-form" class="form-stack">
+            <label>Email<input id="login-email" type="email" autocomplete="username" required maxlength="254"></label>
+            <label>Password<input id="login-password" type="password" autocomplete="current-password" required maxlength="72"></label>
+            <button class="button button-secondary" type="submit">Login and check my role</button>
+          </form>
+          <p class="fine-print">Admin accounts must already be provisioned by the operator. Never enter or share an admin password on a public demo.</p>
+          <div class="exchange">
+            <div class="exchange-heading"><span>REQUEST</span><span class="method">POST / GET</span></div>
+            <pre id="login-request">Waiting for an action.</pre>
+            <div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="login-code">—</span></div>
+            <pre id="login-response">No response yet.</pre>
+          </div>
+          <button class="text-button" type="button" id="clear-session">Clear in-memory actors and tokens</button>
+        </div>
+        <aside class="details-card">
+          <div class="detail-block"><p class="eyebrow">HOW IT WORKS</p><p>Registration and login return a signed JWT. Protected requests send it as a Bearer token; role checks are enforced by Spring Security and the services.</p></div>
+          <div class="detail-block"><p class="eyebrow">ROLES</p><div class="role-pills"><span>Customer</span><span>Restaurant</span><span>Rider</span><span>Admin</span></div><p>Admin cannot self-register. The eval endpoint creates test users and issues tokens directly.</p></div>
+          <div class="detail-block limit"><p class="eyebrow">KNOWN LIMIT</p><p>Eval actors are persistent test records and the endpoint is public when enabled. Use only on an isolated demo or staging deployment.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-order" role="tabpanel" aria-labelledby="tab-button-order" data-panel="order" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">CUSTOMER CHECKOUT</p><h2>Place an order</h2></div><span class="step-tag">02 / 08</span></div>
+      <p class="problem">Customers submit a restaurant, item list and delivery location. The API validates the request and uses an idempotency key so a retry with the same request does not create another order.</p>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="form-stack">
+            <label>Customer actor<select id="order-customer" data-actor-role="CUSTOMER"></select></label>
+            <label>Restaurant actor<select id="order-restaurant" data-actor-role="RESTAURANT"></select></label>
+            <div class="field-row"><label>Item<input id="item-name" value="Demo meal" maxlength="100" required></label><label>Quantity<input id="item-quantity" type="number" min="1" max="100" value="1" required></label></div>
+            <label>Price per item<input id="item-price" type="number" min="0.01" step="0.01" value="12.50" required></label>
+            <div class="field-row"><label>Drop latitude<input id="drop-lat" type="number" step="any" value="64.1466" required></label><label>Drop longitude<input id="drop-lng" type="number" step="any" value="-21.9426" required></label></div>
+            <button class="button button-primary" id="place-order" type="button">Place order <span aria-hidden="true">→</span></button>
+            <button class="button button-secondary" id="repeat-order" type="button" disabled>Retry same idempotency key</button>
+            <button class="button button-quiet" id="cancel-order" type="button">Cancel latest PLACED order</button>
+          </div>
+          <div class="exchange">
+            <div class="exchange-heading"><span>REQUEST</span><span class="method">POST / GET</span></div><pre id="order-request">Waiting for an action.</pre>
+            <div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="order-code">—</span></div><pre id="order-response">No response yet.</pre>
+          </div>
+        </div>
+        <aside class="details-card">
+          <div class="detail-block"><p class="eyebrow">HOW IT WORKS</p><p>The server checks the restaurant, calculates the total from item prices, stores the order as PLACED and claims the idempotency key in the same transaction.</p></div>
+          <div class="detail-block"><p class="eyebrow">NEXT</p><p>Use the Payment tab, then have the restaurant accept the paid order. Customer cancellation is permitted only while PLACED.</p></div>
+          <div class="detail-block limit"><p class="eyebrow">KNOWN LIMIT</p><p>There is no menu/catalogue yet; the client supplies item names and prices. Demo orders are real records in this deployment.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-payment" role="tabpanel" aria-labelledby="tab-button-payment" data-panel="payment" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">SIGNED WEBHOOK</p><h2>Confirm payment</h2></div><span class="step-tag">03 / 08</span></div>
+      <p class="problem">A restaurant must not accept an unpaid order. The payment provider proves authenticity with a timestamped HMAC signature, and the server rejects replays and mismatched amounts.</p>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="form-stack">
+            <label>Order ID<input id="payment-order-id" placeholder="Created by the Place order tab"></label>
+            <label>Amount<input id="payment-amount" type="number" min="0.01" step="0.01" placeholder="Order total"></label>
+            <label>Webhook secret<input id="webhook-secret" type="password" autocomplete="off" placeholder="Enter the staging webhook secret" required></label>
+            <p class="fine-print">The secret is used only in this browser to sign the request. It is not sent, stored or shown in the request log. Use a non-production secret.</p>
+            <button class="button button-primary" id="send-payment" type="button">Sign and send payment event <span aria-hidden="true">→</span></button>
+            <button class="button button-quiet" id="replay-payment" type="button" disabled>Replay last event (enter secret again)</button>
+          </div>
+          <div class="exchange">
+            <div class="exchange-heading"><span>REQUEST</span><span class="method">POST</span></div><pre id="payment-request">Waiting for an action.</pre>
+            <div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="payment-code">—</span></div><pre id="payment-response">No response yet.</pre>
+          </div>
+        </div>
+        <aside class="details-card">
+          <div class="detail-block"><p class="eyebrow">HOW IT WORKS</p><p>The browser signs <code>timestamp + "." + raw JSON body</code> with HMAC-SHA256 and sends <code>X-Signature: t=…,v1=…</code>. Server validation uses constant-time comparison and a five-minute window.</p></div>
+          <div class="detail-block"><p class="eyebrow">IDEMPOTENCY</p><p>Each payment event has a unique ID. Replaying the exact event returns 409; a successful payment is stored atomically with the order update.</p></div>
+          <div class="detail-block limit"><p class="eyebrow">KNOWN LIMIT</p><p>A cancelled order may record REFUND_NEEDED; no automatic refund is issued. Never use a production webhook secret here.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-restaurant" role="tabpanel" aria-labelledby="tab-button-restaurant" data-panel="restaurant" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">KITCHEN WORKFLOW</p><h2>Restaurant updates</h2></div><span class="step-tag">04 / 08</span></div>
+      <p class="problem">The restaurant moves a paid order from PLACED to ACCEPTED, then to READY. Invalid transitions and actions by the wrong role are rejected by the API.</p>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="form-stack">
+            <label>Restaurant actor<select id="restaurant-actor" data-actor-role="RESTAURANT"></select></label>
+            <label>Order ID<input id="restaurant-order-id" placeholder="Created by the Place order tab"></label>
+            <div class="button-row"><button class="button button-secondary" id="accept-order" type="button">Accept paid order</button><button class="button button-primary" id="ready-order" type="button">Mark READY</button></div>
+            <p class="warning-note"><strong>READY starts dispatch.</strong> This creates a real dispatch job on the current app and can offer the order to any eligible online rider.</p>
+          </div>
+          <div class="exchange"><div class="exchange-heading"><span>REQUEST</span><span class="method">POST</span></div><pre id="restaurant-request">Waiting for an action.</pre><div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="restaurant-code">—</span></div><pre id="restaurant-response">No response yet.</pre></div>
+        </div>
+        <aside class="details-card">
+          <div class="detail-block"><p class="eyebrow">HOW IT WORKS</p><p>ACCEPTED requires payment status PAID. READY and its dispatch queue entry are committed together, so a failed transition does not leave a dispatch job behind.</p></div>
+          <div class="detail-block"><p class="eyebrow">STATE FLOW</p><div class="state-flow"><span>PLACED</span><b>→</b><span>ACCEPTED</span><b>→</b><span>READY</span></div></div>
+          <div class="detail-block limit"><p class="eyebrow">KNOWN LIMIT</p><p>Use staging for this demo. On a live deployment, marking READY can cause a real rider offer.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-location" role="tabpanel" aria-labelledby="tab-button-location" data-panel="location" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">RIDER POSITION</p><h2>Send rider location</h2></div><span class="step-tag">05 / 08</span></div>
+      <p class="problem">A rider reports their own coordinates every five seconds. The newest position is stored in Redis GEO; riders who stop pinging are ignored after 60 seconds.</p>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="form-stack">
+            <label>Rider actor<select id="location-rider" data-actor-role="RIDER"></select></label>
+            <div class="field-row"><label>Latitude<input id="rider-lat" type="number" step="any" value="64.1466" required></label><label>Longitude<input id="rider-lng" type="number" step="any" value="-21.9426" required></label></div>
+            <label class="check-label"><input id="move-rider" type="checkbox" checked> Simulate a small movement at each ping</label>
+            <div class="button-row"><button class="button button-primary" id="start-pings" type="button">Start 5-second pings</button><button class="button button-quiet" id="stop-pings" type="button" disabled>Stop</button></div>
+            <p class="runtime-status" id="ping-status" aria-live="polite">Pings stopped.</p>
+          </div>
+          <div class="exchange"><div class="exchange-heading"><span>REQUEST</span><span class="method">POST</span></div><pre id="location-request">Waiting for an action.</pre><div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="location-code">—</span></div><pre id="location-response">No response yet.</pre></div>
+        </div>
+        <aside class="details-card">
+          <div class="detail-block"><p class="eyebrow">HOW IT WORKS</p><p>The rider token can update only that rider's position. An atomic Redis script updates GEO and last-seen data together; an offline sweep runs about every five seconds.</p></div>
+          <div class="detail-block"><p class="eyebrow">PRIVACY &amp; SCALE</p><p>Only the latest location is kept; there is no location history. At 10,000 riders pinging every five seconds, that is 2,000 writes/second by arithmetic, not a measured result.</p></div>
+          <div class="detail-block limit"><p class="eyebrow">KNOWN LIMIT</p><p>Browser timers pause while the tab is hidden. This demo stops pings when you leave this tab or hide the page.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-dispatch" role="tabpanel" aria-labelledby="tab-button-dispatch" data-panel="dispatch" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">NEAREST AVAILABLE RIDER</p><h2>Dispatch an offer</h2></div><span class="step-tag">06 / 08</span></div>
+      <p class="problem">When an order becomes READY, a worker offers it to the nearest online rider with spare capacity. A rider has 30 seconds to accept or reject an offer.</p>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="form-stack">
+            <label>Rider actor<select id="dispatch-rider" data-actor-role="RIDER"></select></label>
+            <label>Order ID<input id="dispatch-order-id" placeholder="Mark an order READY first"></label>
+            <div class="button-row"><button class="button button-primary" id="refresh-offers" type="button">Check offers</button><button class="button button-secondary" id="start-offer-poll" type="button">Poll every 4 seconds</button><button class="button button-quiet" id="stop-offer-poll" type="button" disabled>Stop</button></div>
+            <p class="runtime-status" id="offer-status" aria-live="polite">Offer polling stopped.</p>
+            <div id="offers-list" class="offers-list"><p class="empty-state">No offers loaded yet.</p></div>
+            <div class="button-row"><button class="button button-secondary" id="picked-up-order" type="button">Mark PICKED_UP</button><button class="button button-secondary" id="delivered-order" type="button">Mark DELIVERED</button></div>
+          </div>
+          <div class="exchange"><div class="exchange-heading"><span>REQUEST</span><span class="method">GET / POST</span></div><pre id="dispatch-request">Waiting for an action.</pre><div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="dispatch-code">—</span></div><pre id="dispatch-response">No response yet.</pre></div>
+        </div>
+        <aside class="details-card">
+          <div class="detail-block"><p class="eyebrow">HOW IT WORKS</p><p>The worker searches online Redis positions within 10 km, nearest first. A pending offer holds one rider capacity slot. Accept uses order locking and conditional updates to prevent double assignment.</p></div>
+          <div class="detail-block"><p class="eyebrow">OFFER RULES</p><p>Accept after expiry returns 409, even if the worker has not yet marked the offer expired. Reject releases the held slot so dispatch can try another rider.</p></div>
+          <div class="detail-block limit"><p class="eyebrow">KNOWN LIMIT</p><p>A rider who goes offline after accepting is not automatically reassigned. Use only demo orders here; READY triggers real dispatch.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-tracking" role="tabpanel" aria-labelledby="tab-button-tracking" data-panel="tracking" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">SERVER-SENT EVENTS</p><h2>Follow the delivery</h2></div><span class="step-tag">07 / 08</span></div>
+      <p class="problem">Customers and other order participants receive status, rider assignment, position and ETA updates. The browser connects with fetch because EventSource cannot attach the required Bearer token.</p>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="form-stack">
+            <label>Customer actor<select id="tracking-customer" data-actor-role="CUSTOMER"></select></label>
+            <label>Order ID<input id="tracking-order-id" placeholder="Created by the Place order tab"></label>
+            <div class="button-row"><button class="button button-primary" id="start-tracking" type="button">Connect to live stream</button><button class="button button-quiet" id="stop-tracking" type="button" disabled>Disconnect</button></div>
+            <p class="runtime-status" id="tracking-status" aria-live="polite">Not connected.</p>
+          </div>
+          <div class="exchange"><div class="exchange-heading"><span>REQUEST</span><span class="method">GET · text/event-stream</span></div><pre id="tracking-request">Waiting for an action.</pre><div class="exchange-heading response-heading"><span>RESPONSE / EVENTS</span><span class="response-code" id="tracking-code">—</span></div><pre id="tracking-response" class="event-log">No response yet.</pre></div>
+        </div>
+        <aside class="details-card">
+          <div class="detail-block"><p class="eyebrow">EVENTS</p><div class="event-pills"><span>snapshot</span><span>rider_assigned</span><span>location</span><span>eta</span><span>status</span></div><p>The first event is a snapshot. Updates are checked each second and emitted when data changes; the stream closes on delivery or cancellation.</p></div>
+          <div class="detail-block"><p class="eyebrow">ETA</p><p>ETA is straight-line distance multiplied by 1.3 at a fixed 20 km/h, plus remaining preparation time when applicable.</p></div>
+          <div class="detail-block limit"><p class="eyebrow">KNOWN LIMIT</p><p>There is no traffic or road routing. Each application instance checks its own subscribers once a second.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-support" role="tabpanel" aria-labelledby="tab-button-support" data-panel="support" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">GROUNDED ANSWERS</p><h2>Ask delivery support</h2></div><span class="step-tag">08 / 08</span></div>
+      <p class="problem">Customers can ask about their own order. When Gemini is available, the backend grounds its answer in server-side tools; otherwise the API returns a status-based template.</p>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="form-stack">
+            <label>Customer actor<select id="support-customer" data-actor-role="CUSTOMER"></select></label>
+            <label>Order ID (optional)<input id="support-order-id" placeholder="Latest customer order if blank"></label>
+            <label>Your question<textarea id="support-question" rows="3" maxlength="500">Where is my order?</textarea></label>
+            <button class="button button-primary" id="ask-support" type="button">Ask support <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="exchange"><div class="exchange-heading"><span>REQUEST</span><span class="method">POST</span></div><pre id="support-request">Waiting for an action.</pre><div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="support-code">—</span></div><pre id="support-response">No response yet.</pre></div>
+        </div>
+        <aside class="details-card">
+          <div class="detail-block"><p class="eyebrow">HOW IT WORKS</p><p>The server checks order ownership, then offers fixed tools for order details, rider location, ETA and status history. The model cannot choose another order ID.</p></div>
+          <div class="detail-block"><p class="eyebrow">TRUST THE FIELDS</p><p>Structured status, ETA and delay reasons are read directly by the server. Check <code>source</code> and <code>tools_used</code> in the response.</p></div>
+          <div class="detail-block limit"><p class="eyebrow">KNOWN LIMIT</p><p>The configured Gemini key may be absent or unavailable; in that case <code>source</code> is <code>template</code>. Delay reasons are rule-based, not model guesses.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Tomato Live <span class="footer-dot">·</span> API-first delivery dispatch</span>
+      <span>Demo tokens are kept in this tab's memory only.</span>
+    </footer>
+  </main>
+</body>
+</html>

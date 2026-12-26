@@ -19,6 +19,33 @@
 
   $("api-origin").textContent = window.location.origin;
 
+  function renderSession() {
+    const count = ["CUSTOMER", "RESTAURANT", "RIDER"].filter((role) => actors[role].length).length;
+    const order = state.lastOrder;
+    $("session-actors").textContent = count ? `${count} of 3 roles ready` : "None yet";
+    $("session-order").textContent = order ? `${order.id.slice(0, 8)}, ${order.status}` : "None yet";
+    $("session-payment").textContent = order && state.paidOrderId === order.id ? "Accepted by API" : "Not sent";
+  }
+
+  function noteOrder(order) {
+    state.lastOrder = order;
+    renderSession();
+  }
+
+  // aria-busy instead of disabled, so the button keeps keyboard focus.
+  function onAction(id, action) {
+    const button = $(id);
+    button.addEventListener("click", async () => {
+      if (button.getAttribute("aria-busy") === "true") return;
+      button.setAttribute("aria-busy", "true");
+      try {
+        await action();
+      } finally {
+        button.removeAttribute("aria-busy");
+      }
+    });
+  }
+
   function pretty(value) {
     if (typeof value === "string") return value;
     return JSON.stringify(value, null, 2);
@@ -92,6 +119,11 @@
       ...(options.displayBody !== undefined ? { body: options.displayBody } :
         options.body !== undefined ? { body: options.body } : {})
     };
+    if (!options.append) {
+      const code = $(`${target}-code`);
+      code.textContent = "Sending…";
+      code.classList.remove("success", "error");
+    }
     try {
       const response = await fetch(path, { method, headers, body, signal: options.signal });
       const text = await response.text();
@@ -106,7 +138,10 @@
       writeExchange(target, shownRequest, data || "(empty response)", response.status, options.append);
       return { ok: response.ok, status: response.status, data };
     } catch (error) {
-      if (options.signal && options.signal.aborted) return { ok: false, status: "ABORTED", data: null };
+      if (options.signal && options.signal.aborted) {
+        if (!options.append) $(`${target}-code`).textContent = "Stopped";
+        return { ok: false, status: "ABORTED", data: null };
+      }
       const message = error instanceof Error ? error.message : "Network request failed";
       writeExchange(target, shownRequest, { error: message }, "NETWORK", options.append);
       return { ok: false, status: "NETWORK", data: null };
@@ -149,6 +184,7 @@
       if (actors[role].some((actor) => actor.id === previous)) select.value = previous;
       else if (actors[role].length === 1) select.value = actors[role][0].id;
     });
+    renderSession();
   }
 
   function selectedActor(selectId, role, target) {
@@ -279,7 +315,7 @@
       body: request.body
     });
     if (result.ok && result.data) {
-      state.lastOrder = result.data;
+      noteOrder(result.data);
       updateOrderFields(result.data);
     }
   }
@@ -293,7 +329,7 @@
       headers: authHeaders(customer),
       body: { status: "CANCELLED" }
     });
-    if (result.ok) state.lastOrder = result.data;
+    if (result.ok) noteOrder(result.data);
   }
 
   async function changeRestaurantStatus(status) {
@@ -301,7 +337,7 @@
     const id = currentOrderId("restaurant-order-id");
     if (!restaurant || !id) return setLocalError("restaurant", "Select a restaurant and enter an order ID.");
     if (status === "READY" &&
-        !window.confirm("This writes a real READY status and queues dispatch on this server. Continue only on isolated staging/demo.")) {
+        !window.confirm(`Mark order ${id} READY on ${window.location.host}?\n\nThis queues real dispatch and may offer the order to any eligible online rider. Continue only on staging.`)) {
       return;
     }
     const result = await apiCall("restaurant", `/api/orders/${encodeURIComponent(id)}/status`, {
@@ -309,7 +345,7 @@
       headers: authHeaders(restaurant),
       body: { status }
     });
-    if (result.ok) state.lastOrder = result.data;
+    if (result.ok) noteOrder(result.data);
   }
 
   async function sendLocationPing(isFirst = false) {
@@ -381,6 +417,9 @@
 
   function renderOffers(result) {
     const container = $("offers-list");
+    const signature = JSON.stringify([$("dispatch-rider").value, result && result.ok, result && result.data && result.data.offers]);
+    if (container.dataset.shown === signature) return;
+    container.dataset.shown = signature;
     container.replaceChildren();
     if (!result || !result.ok || !result.data || !Array.isArray(result.data.offers) || result.data.offers.length === 0) {
       const empty = document.createElement("p");
@@ -469,7 +508,7 @@
       headers: authHeaders(rider),
       body: { status }
     });
-    if (result.ok) state.lastOrder = result.data;
+    if (result.ok) noteOrder(result.data);
   }
 
   function addTrackingEvent(eventName, data) {
@@ -559,6 +598,9 @@
     let data = raw;
     try { data = JSON.parse(raw); } catch { /* Display non-JSON event data as text. */ }
     addTrackingEvent(eventName, data);
+    if (data && data.status && state.lastOrder && data.order_id === state.lastOrder.id) {
+      noteOrder({ ...state.lastOrder, status: data.status });
+    }
   }
 
   function stopTracking(message = "Disconnected.") {
@@ -608,12 +650,16 @@
       ));
       const signature = Array.from(signatureBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
       secretInput.value = "";
-      await apiCall("payment", "/api/payments/webhook", {
+      const result = await apiCall("payment", "/api/payments/webhook", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Signature": `t=${timestamp},v1=${signature}` },
         rawBody,
         displayBody: payment
       });
+      if (result.ok) {
+        state.paidOrderId = payment.data.order_id;
+        renderSession();
+      }
     } catch (error) {
       secretInput.value = "";
       const detail = error instanceof Error ? error.message : "Browser cryptography is unavailable.";
@@ -644,6 +690,7 @@
       button.classList.toggle("active", active);
       button.setAttribute("aria-selected", String(active));
       button.tabIndex = active ? 0 : -1;
+      if (active) button.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
     document.querySelectorAll("[data-panel]").forEach((panel) => {
       const active = panel.dataset.panel === name;
@@ -663,29 +710,56 @@
     }
   }
 
-  document.querySelectorAll("[data-tab]").forEach((button) => {
+  const tabs = Array.from(document.querySelectorAll("[data-tab]"));
+  tabs.forEach((button, index) => {
+    button.tabIndex = index === 0 ? 0 : -1;
     button.addEventListener("click", () => switchTab(button.dataset.tab));
+    button.addEventListener("keydown", (event) => {
+      const target = {
+        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      }[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      tabs[target].focus();
+      switchTab(tabs[target].dataset.tab);
+    });
   });
-  $("create-demo-actors").addEventListener("click", () => { void createDemoActors(); });
+  document.querySelectorAll("[data-panel]").forEach((panel, index) => {
+    const next = tabs[index + 1];
+    if (!next) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button next-step";
+    button.textContent = `Next: ${next.lastChild.textContent.trim()}`;
+    button.addEventListener("click", () => {
+      switchTab(next.dataset.tab);
+      next.focus();
+    });
+    panel.append(button);
+  });
+  onAction("create-demo-actors", createDemoActors);
   $("register-form").addEventListener("submit", (event) => { void registerAccount(event); });
   $("login-form").addEventListener("submit", (event) => { void loginAccount(event); });
-  $("place-order").addEventListener("click", () => { void placeOrder(false); });
-  $("repeat-order").addEventListener("click", () => { void placeOrder(true); });
-  $("cancel-order").addEventListener("click", () => { void cancelOrder(); });
-  $("send-payment").addEventListener("click", () => { void signPayment(false); });
-  $("replay-payment").addEventListener("click", () => { void signPayment(true); });
-  $("accept-order").addEventListener("click", () => { void changeRestaurantStatus("ACCEPTED"); });
-  $("ready-order").addEventListener("click", () => { void changeRestaurantStatus("READY"); });
+  onAction("place-order", () => placeOrder(false));
+  onAction("repeat-order", () => placeOrder(true));
+  onAction("cancel-order", () => cancelOrder());
+  onAction("send-payment", () => signPayment(false));
+  onAction("replay-payment", () => signPayment(true));
+  onAction("accept-order", () => changeRestaurantStatus("ACCEPTED"));
+  onAction("ready-order", () => changeRestaurantStatus("READY"));
   $("start-pings").addEventListener("click", () => { void startPings(); });
   $("stop-pings").addEventListener("click", () => stopPings());
   $("refresh-offers").addEventListener("click", async () => renderOffers(await refreshOffers()));
   $("start-offer-poll").addEventListener("click", () => { void startOfferPolling(); });
   $("stop-offer-poll").addEventListener("click", () => stopOfferPolling());
-  $("picked-up-order").addEventListener("click", () => { void riderOrderStatus("PICKED_UP"); });
-  $("delivered-order").addEventListener("click", () => { void riderOrderStatus("DELIVERED"); });
+  onAction("picked-up-order", () => riderOrderStatus("PICKED_UP"));
+  onAction("delivered-order", () => riderOrderStatus("DELIVERED"));
   $("start-tracking").addEventListener("click", () => { void startTracking(); });
   $("stop-tracking").addEventListener("click", () => stopTracking());
-  $("ask-support").addEventListener("click", () => { void askSupport(); });
+  onAction("ask-support", () => askSupport());
   $("clear-session").addEventListener("click", () => {
     stopPings();
     stopOfferPolling();
@@ -695,6 +769,10 @@
     state.lastOrder = null;
     state.lastOrderRequest = null;
     state.lastPayment = null;
+    state.paidOrderId = null;
+    delete $("offers-list").dataset.shown;
+    $("offers-list").innerHTML = '<p class="empty-state">No offers loaded yet.</p>';
+    renderSession();
     $("repeat-order").disabled = true;
     $("replay-payment").disabled = true;
     $("login-password").value = "";

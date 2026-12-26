@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7f2">
+  <meta name="theme-color" content="#f7f6f4">
   <link rel="icon" href="/demo-assets/favicon.svg" type="image/svg+xml">
   <title>Tomato Live - Dispatch demo</title>
   <link rel="stylesheet" href="/demo-assets/demo.css">
@@ -25,7 +25,7 @@
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow"><span class="live-dot"></span> ORDER DISPATCH, IN MOTION</p>
-        <h1>From kitchen<br>to <span>doorstep.</span></h1>
+        <h1>From kitchen <br>to <span>doorstep.</span></h1>
         <p class="hero-text">A working tour of Tomato Live: secure roles, paid orders, nearby riders and live delivery updates. Every action below calls this app's API.</p>
       </div>
       <aside class="hero-note">
@@ -36,6 +36,12 @@
         </div>
       </aside>
     </section>
+
+    <dl class="session" aria-label="This session" aria-live="polite">
+      <div><dt>Demo actors</dt><dd id="session-actors">None yet</dd></div>
+      <div><dt>Current order</dt><dd id="session-order">None yet</dd></div>
+      <div><dt>Payment event</dt><dd id="session-payment">Not sent</dd></div>
+    </dl>
 
     <nav class="tabs" aria-label="Demo steps" role="tablist">
       <button class="tab active" id="tab-button-login" role="tab" aria-selected="true" aria-controls="tab-login" data-tab="login"><span>01</span> Login &amp; roles</button>
@@ -66,8 +72,8 @@
             <div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="login-demo-code">—</span></div>
             <pre id="login-demo-response">No response yet.</pre>
           </div>
-          <hr>
-          <h3 class="subhead">Create a throwaway account</h3>
+          <details>
+          <summary>Create a throwaway account</summary>
           <p class="fine-print">Registration creates a persistent account on this app. Use an email and password made only for this demo. Admin cannot be self-registered.</p>
           <form id="register-form" class="form-stack">
             <label>Name<input id="register-name" required maxlength="100" value="Demo customer"></label>
@@ -78,8 +84,9 @@
             <button class="button button-secondary" type="submit">Register account</button>
           </form>
           <div class="exchange"><div class="exchange-heading"><span>REQUEST</span><span class="method">POST</span></div><pre id="register-request">Waiting for an action.</pre><div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="register-code">—</span></div><pre id="register-response">No response yet.</pre></div>
-          <hr>
-          <h3 class="subhead">Use an existing account</h3>
+          </details>
+          <details>
+          <summary>Use an existing account</summary>
           <form id="login-form" class="form-stack">
             <label>Email<input id="login-email" type="email" autocomplete="username" required maxlength="254"></label>
             <label>Password<input id="login-password" type="password" autocomplete="current-password" required maxlength="72"></label>
@@ -92,6 +99,7 @@
             <div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="login-code">—</span></div>
             <pre id="login-response">No response yet.</pre>
           </div>
+          </details>
           <button class="text-button" type="button" id="clear-session">Clear in-memory actors and tokens</button>
         </div>
         <aside class="details-card">
@@ -215,7 +223,7 @@
           <div class="exchange"><div class="exchange-heading"><span>REQUEST</span><span class="method">GET / POST</span></div><pre id="dispatch-request">Waiting for an action.</pre><div class="exchange-heading response-heading"><span>RESPONSE</span><span class="response-code" id="dispatch-code">—</span></div><pre id="dispatch-response">No response yet.</pre></div>
         </div>
         <aside class="details-card">
-          <div class="detail-block"><p class="eyebrow">HOW IT WORKS</p><p>The worker searches online Redis positions within 10 km, nearest first. A pending offer holds one rider capacity slot. Accept uses order locking and conditional updates to prevent double assignment.</p></div>
+          <div class="detail-block"><p class="eyebrow">HOW IT WORKS</p><p>The worker searches online Redis positions within 10 km, nearest first. A pending offer holds one rider capacity slot. Accept uses order locking and conditional updates to prevent double assignment, and repeating a successful accept returns the same result.</p></div>
           <div class="detail-block"><p class="eyebrow">OFFER RULES</p><p>Accept after expiry returns 409, even if the worker has not yet marked the offer expired. Reject releases the held slot so dispatch can try another rider.</p></div>
           <div class="detail-block limit"><p class="eyebrow">KNOWN LIMIT</p><p>A rider who goes offline after accepting is not automatically reassigned. Use only demo orders here; READY triggers real dispatch.</p></div>
         </aside>

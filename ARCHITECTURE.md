@@ -1,7 +1,7 @@
 # Architecture
 
 One Spring Boot application with separate modules for auth, orders, payments, locations,
-dispatch, tracking and support. PostgreSQL holds the facts; Redis holds live rider positions.
+dispatch, tracking and support. It also serves a static demo page at `/`. PostgreSQL holds the facts; Redis holds live rider positions.
 
 ```mermaid
 flowchart LR

@@ -7,6 +7,8 @@ rider live with an ETA.
 
 **Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, Redis 7, Flyway, SSE, Gemini.
 API docs: `/docs` (Swagger UI), spec at `/v3/api-docs`.
+Demo UI: `/`. It creates real records, and marking an order READY queues a real dispatch job on
+the current deployment, so try the full flow on an isolated staging environment.
 
 ## Feature status
 
@@ -25,10 +27,11 @@ API docs: `/docs` (Swagger UI), spec at `/v3/api-docs`.
 ## Trying the deployed app
 
 The free server sleeps when idle. The first request can take about 1.5 minutes; wait until
-`/actuator/health` reports `UP`. `/` returns 401, which is expected.
+`/actuator/health` reports `UP`. `/` opens the demo page.
 
-Test logins: TODO (add throwaway accounts, never a password used elsewhere).
-Automated tests can create users and tokens with `POST /api/eval/actors`.
+Register a throwaway account on the demo page (never reuse a password).
+When `EVAL_ENDPOINTS_ENABLED=true`, "Create demo actors" and `POST /api/eval/actors` create
+users and tokens.
 
 ## Deployment and verification
 
@@ -284,7 +287,7 @@ compressed to about 10 seconds. Set `BASE_URL` or `WEBHOOK_SECRET` if they diffe
 
 | Tool | Used for |
 |---|---|
-| Claude | Checking the deployment, auditing the code against the brief, diagnosing load test failures, drafting this README and ARCHITECTURE.md. TODO: add earlier use |
-| GitHub Copilot | TODO: describe what it was used for |
+| Claude | Checking the deployment, auditing the code against the brief, diagnosing load test failures, drafting this README and ARCHITECTURE.md, polishing the demo page UI |
+| GitHub Copilot | Co-authoring the demo page commits |
 
 The product itself calls Gemini for `/api/support/ask`.

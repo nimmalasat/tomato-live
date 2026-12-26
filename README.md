@@ -7,8 +7,28 @@ rider live with an ETA.
 
 **Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, Redis 7, Flyway, SSE, Gemini.
 API docs: `/docs` (Swagger UI), spec at `/v3/api-docs`.
-Demo UI: `/`. Use it on isolated staging: it creates real records, and marking an order READY
-queues a real dispatch job on the current deployment.
+
+## Feature status
+
+| Requirement | Status |
+|---|---|
+| M1 Auth, roles, validation, one error format | Implemented |
+| M2 Order state machine, idempotent creation | Implemented |
+| M3 Rider locations, offline after 60 s | Implemented (Redis GEO) |
+| M4 Dispatch, 30 s offers, capacity | Implemented; slow under full load on free hosting (below) |
+| M5 Live tracking and ETA | Implemented (SSE) |
+| M6 Signed, idempotent payment webhook | Implemented; signed, forged and replayed events checked on the deployed app |
+| M7 AI support and delay reasons | Implemented; a grounded AI answer checked on the deployed app |
+| G1 Dispatch race tests, G2 simulator | Implemented |
+| Bonus: batching, surge, rate limiting | Not implemented |
+
+## Trying the deployed app
+
+The free server sleeps when idle. The first request can take about 1.5 minutes; wait until
+`/actuator/health` reports `UP`. `/` returns 401, which is expected.
+
+Test logins: TODO (add throwaway accounts, never a password used elsewhere).
+Automated tests can create users and tokens with `POST /api/eval/actors`.
 
 ## Deployment and verification
 
@@ -32,7 +52,19 @@ database and Redis:
     -AllowDispatch -ConfirmIsolatedDispatchEnvironment
 ```
 
+### Load test on free hosting
+
+Staging on a free Render instance (25 Dec 2026), 300 orders, 100 riders, one run:
+all 300 delivered, 0 errors, 0 double assignments, 0 capacity violations, 382 s in total.
+READY to assigned: p50 106 s, p95 168 s, max 173 s. This does not meet "within seconds".
+The CPU limit was reached during part of the run. The deployed main app was not load tested.
+
+The deployment sets these variables: `SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT=30000`,
+`SERVER_TOMCAT_THREADS_MAX=40`, `JAVA_TOOL_OPTIONS=-XX:TieredStopAtLevel=1 -Xss512k`.
+
 ## Architecture
+
+Details and trade-offs: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 A modular monolith. Dispatch never runs inside the HTTP request.
 
@@ -247,3 +279,12 @@ compressed to about 10 seconds. Set `BASE_URL` or `WEBHOOK_SECRET` if they diffe
 - `POST /api/riders/:id/location` returned occasional 500s in early load runs. The cause was not
   found, and it did not recur in the runs above.
 - A repeated payment event is not processed again and returns 409.
+
+## AI usage log
+
+| Tool | Used for |
+|---|---|
+| Claude | Checking the deployment, auditing the code against the brief, diagnosing load test failures, drafting this README and ARCHITECTURE.md. TODO: add earlier use |
+| GitHub Copilot | TODO: describe what it was used for |
+
+The product itself calls Gemini for `/api/support/ask`.

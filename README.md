@@ -7,8 +7,6 @@ rider live with an ETA.
 
 **Stack:** Java 21, Spring Boot 4.1, PostgreSQL 16, Redis 7, Flyway, SSE, Gemini.
 API docs: `/docs` (Swagger UI), spec at `/v3/api-docs`.
-Demo UI: `/`. Use it on isolated staging: it creates real records, and marking an order READY
-queues a real dispatch job on the current deployment.
 
 ## Deployment and verification
 

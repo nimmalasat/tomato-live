@@ -54,7 +54,6 @@ class SecurityConfig {
                                 "/api/eval/actors",
                                 "/api/payments/webhook").permitAll()
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/demo-assets/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/docs", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/orders").hasRole("CUSTOMER")

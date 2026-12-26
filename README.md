@@ -33,6 +33,28 @@ Register a throwaway account on the demo page (never reuse a password).
 When `EVAL_ENDPOINTS_ENABLED=true`, "Create demo actors" and `POST /api/eval/actors` create
 users and tokens.
 
+## Reviewer guide (about 5 minutes)
+
+Open https://tomato-live-1-pk1q.onrender.com (the first load can take about 1.5 minutes) and do
+these in order, in one browser tab. Reloading the page clears the demo actors.
+
+1. **Login & roles:** click "Create demo actors".
+2. **Place order:** click "Place order". "Retry same idempotency key" returns the same order.
+3. **Payment:** paste `whsec_aiopen_r2_test` into Webhook secret, then click "Sign and send payment
+   event". To check replay protection, paste it again and replay the event (expect 409).
+4. **Restaurant:** click "Accept paid order". Do not mark it READY yet.
+5. **Rider location:** click "Start 5-second pings" and wait for a successful response.
+6. **Restaurant:** click "Mark READY" and confirm. Do this within 60 seconds of leaving Rider
+   location, or the rider counts as offline.
+7. **Dispatch:** click "Check offers" and accept within 30 seconds. If there is no offer, send
+   another ping and check again.
+8. **Live tracking:** click "Connect to live stream" to see the current status and ETA.
+9. **AI support:** click "Ask support". `"source":"template"` means the fallback answer was used.
+10. **Dispatch:** click "Mark PICKED_UP", then "Mark DELIVERED".
+
+Leaving the Rider location tab stops the pings, so this single page does not show the rider moving.
+Use `simulator/Simulator.java` or the API to see live location events.
+
 ## Deployment and verification
 
 - App: https://tomato-live-1-pk1q.onrender.com
